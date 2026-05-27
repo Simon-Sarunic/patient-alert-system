@@ -68,8 +68,8 @@ const std::string& Patient::primaryDiagnosis() const
 
 void Patient::addVitals(const Vitals* v)
 {
+	// store historical vitals only (alert levels are only calculated for new vitals in recordNewVitals)
 	_vitals.push_back(v);
-	// TODO: calculate alert levels
 }
 
 const std::vector<const Vitals*> Patient::vitals() const
