@@ -11,13 +11,18 @@
 #include "GPNotificationSystemFacade.h"
 #include "HospitalAlertSystemFacade.h"
 
+#include "PatientFileLoaderAdapter.h"
+
 using namespace std;
 
 
 PatientManagementSystem::PatientManagementSystem() :
-	_patientDatabaseLoader(std::make_unique<PatientDatabaseLoader>()),
 	_hospitalAlertSystem(std::make_unique<HospitalAlertSystemFacade>()),
-	_gpNotificationSystem(std::make_unique<GPNotificationSystemFacade>())
+	_gpNotificationSystem(std::make_unique<GPNotificationSystemFacade>()),
+	// load patients from the file instead of the database
+	// swap to the commented line to use the database loader instead
+	_patientDatabaseLoader(std::make_unique<PatientFileLoaderAdapter>("patients.txt"))
+	//_patientDatabaseLoader(std::make_unique<PatientDatabaseLoader>())
 {
 	_patientDatabaseLoader->initialiseConnection();
 }
