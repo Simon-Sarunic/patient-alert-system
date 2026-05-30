@@ -24,7 +24,7 @@ std::vector<Patient*> PatientFileLoader::loadPatientFile(const std::string& file
 				continue;
 			}
 
-			// split the line into pipe-delimited fields:
+			// split the line into pipe delimited fields:
 			// uid | Last,First | dd-mm-yyyy | Diagnosis | vitalsRecords
 			vector<string> fields;
 			stringstream lineStream(line);
@@ -38,12 +38,15 @@ std::vector<Patient*> PatientFileLoader::loadPatientFile(const std::string& file
 				continue;
 			}
 
-			// parse the name "Last,First"
+			// parse the name "Last,First"; skip the line if the name is malformed
 			string lastName;
 			string firstName;
 			stringstream nameStream(fields[1]);
 			getline(nameStream, lastName, ',');
 			getline(nameStream, firstName, ',');
+			if (lastName.empty() || firstName.empty()) {
+				continue;
+			}
 
 			// parse the birthday (dd-mm-yyyy)
 			tm birthday{ };
