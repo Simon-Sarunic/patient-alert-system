@@ -5,6 +5,7 @@
 #include <tuple>
 
 #include "Patient.h"
+#include "CompositePatientLoader.h"
 #include "PatientDatabaseLoader.h"
 #include "Vitals.h"
 
@@ -18,12 +19,18 @@ using namespace std;
 
 PatientManagementSystem::PatientManagementSystem() :
 	_hospitalAlertSystem(std::make_unique<HospitalAlertSystemFacade>()),
-	_gpNotificationSystem(std::make_unique<GPNotificationSystemFacade>()),
-	// load patients from the file instead of the database
-	// swap to the commented line to use the database loader instead
-	_patientDatabaseLoader(std::make_unique<PatientFileLoaderAdapter>("patients.txt"))
-	//_patientDatabaseLoader(std::make_unique<PatientDatabaseLoader>())
+	_gpNotificationSystem(std::make_unique<GPNotificationSystemFacade>())
 {
+	// default to loading from the database and the file (database first)
+	auto composite = std::make_unique<CompositePatientLoader>();
+	composite->addLoader(std::make_unique<PatientDatabaseLoader>());
+	composite->addLoader(std::make_unique<PatientFileLoaderAdapter>("patients.txt"));
+	_patientDatabaseLoader = std::move(composite);
+
+	// to switch loaders, replace the block above with one of these:
+	//   _patientDatabaseLoader = std::make_unique<PatientDatabaseLoader>();                    // database only
+	//   _patientDatabaseLoader = std::make_unique<PatientFileLoaderAdapter>("patients.txt");   // file only
+
 	_patientDatabaseLoader->initialiseConnection();
 }
 
