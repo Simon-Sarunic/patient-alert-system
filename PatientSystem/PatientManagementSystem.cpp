@@ -14,6 +14,8 @@
 
 #include "PatientFileLoaderAdapter.h"
 
+#include "AlertLevelStrategyFactory.h"
+
 using namespace std;
 
 
@@ -49,10 +51,8 @@ void PatientManagementSystem::init()
 	_patientDatabaseLoader->loadPatients(_patients);
 	for (Patient* p : _patients) {
 		_patientLookup[p->uid()] = p;
-	}
-
-	for (Patient* p : _patients) {
-		// TODO: do any processing you need here
+		// give each patient the alert strategy for their disease
+		p->setAlertLevelStrategy(makeAlertLevelStrategyFor(p->primaryDiagnosis()));
 	}
 }
 
@@ -94,8 +94,8 @@ void PatientManagementSystem::addVitalsRecord()
 	printPatients();
 	cout << endl;
 	cout << "Enter the patient ID to declare vitals for > ";
-	
-	string pid { "" };
+
+	string pid{ "" };
 	cin >> pid;
 	if (_patientLookup.count(pid)) {
 		float bodyTemperature;
@@ -113,7 +113,7 @@ void PatientManagementSystem::addVitalsRecord()
 		cin >> respitoryRate;
 
 		Vitals* v = new Vitals(bodyTemperature, bloodPressure, heartRate, respitoryRate);
-		_patientLookup[pid]->addVitals(v);
+		_patientLookup[pid]->recordNewVitals(v);
 	}
 	else {
 		cout << "Patient not found" << endl;

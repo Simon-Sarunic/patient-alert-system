@@ -6,12 +6,13 @@
 
 #include "Vitals.h"
 
+#include "AlertLevelStrategy.h"
 
 using namespace std;
 
 const std::string Diagnosis::CORDYCEPS_BRAIN_INFECTION = "Cordyceps Brain Infection";
-const std::string Diagnosis::KEPRALS_SYNDROME = "Kepral’s Syndrome";
-const std::string Diagnosis::ANDROMEDA_STRAIN= "Andromeda Strain";
+const std::string Diagnosis::KEPRALS_SYNDROME = "Kepral's Syndrome";
+const std::string Diagnosis::ANDROMEDA_STRAIN = "Andromeda Strain";
 
 
 Patient::Patient(const std::string& firstName, const std::string& lastName, std::tm birthday) :
@@ -20,8 +21,13 @@ Patient::Patient(const std::string& firstName, const std::string& lastName, std:
 {
 }
 
+Patient::~Patient()
+{
+	// vitals cleanup is added in a later commit (see Commit 13)
+}
+
 int Patient::age() const
-{	
+{
 	// an inaccurate age estimate but fine for assignment purposes
 	return 2022 - (1900 + _birthday.tm_year);
 }
@@ -29,10 +35,10 @@ int Patient::age() const
 std::string Patient::uid() const
 {
 	std::stringstream ss;
-	ss << (char)std::tolower(_lastName.at(0)) 
-	   << (char)std::tolower(_firstName.at(0))
-	   << std::setfill('0') << std::setw(2) << (_birthday.tm_mon + 1) 
-	   << _birthday.tm_year;
+	ss << (char)std::tolower(_lastName.at(0))
+		<< (char)std::tolower(_firstName.at(0))
+		<< std::setfill('0') << std::setw(2) << (_birthday.tm_mon + 1)
+		<< _birthday.tm_year;
 	return ss.str();
 }
 
@@ -44,7 +50,7 @@ std::string Patient::humanReadableID() const
 std::ostream& operator<<(std::ostream& os, const Patient& p)
 {
 	os << p.uid() << "|" << p._lastName << "," << p._firstName << "|" << std::put_time(&p._birthday, "%d-%m-%Y") << "|" << p.primaryDiagnosis();
-	
+
 	os << "|";
 	for (int i = 0; i < p.vitals().size(); ++i) {
 		auto v = p.vitals()[i];
@@ -70,6 +76,21 @@ void Patient::addVitals(const Vitals* v)
 {
 	// store historical vitals only (alert levels are only calculated for new vitals in recordNewVitals)
 	_vitals.push_back(v);
+}
+
+void Patient::recordNewVitals(const Vitals* v)
+{
+	_vitals.push_back(v);
+	// only new vitals trigger an alert level calculation
+	if (_alertStrategy) {
+		AlertLevel level = _alertStrategy->calculateAlertLevel(*this, *v);
+		setAlertLevel(level);
+	}
+}
+
+void Patient::setAlertLevelStrategy(std::unique_ptr<AlertLevelStrategy> strategy)
+{
+	_alertStrategy = std::move(strategy);
 }
 
 const std::vector<const Vitals*> Patient::vitals() const

@@ -139,6 +139,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AlertLevelStrategyFactory.cpp" />
     <ClCompile Include="AndromedaStrainStrategy.cpp" />
     <ClCompile Include="CompositePatientLoader.cpp" />
     <ClCompile Include="CordycepsBrainInfectionStrategy.cpp" />
@@ -158,6 +159,7 @@
   <ItemGroup>
     <ClInclude Include="AbstractPatientDatabaseLoader.h" />
     <ClInclude Include="AlertLevelStrategy.h" />
+    <ClInclude Include="AlertLevelStrategyFactory.h" />
     <ClInclude Include="AndromedaStrainStrategy.h" />
     <ClInclude Include="CompositePatientLoader.h" />
     <ClInclude Include="CordycepsBrainInfectionStrategy.h" />

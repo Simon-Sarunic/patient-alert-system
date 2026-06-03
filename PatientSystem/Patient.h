@@ -9,7 +9,7 @@
 
 // forward declare classes
 class Vitals;
-
+ 
 class Diagnosis {
 public:
 	static const std::string CORDYCEPS_BRAIN_INFECTION;
@@ -39,11 +39,13 @@ public:
 	void addDiagnosis(const std::string& diagnosis);
 	const std::string& primaryDiagnosis() const;
 
-	// add a vitals mesaurements record to the patient
+	// add a vitals measurements record to the patient
 	void addVitals(const Vitals* v);
+	void recordNewVitals(const Vitals* v);
+	void setAlertLevelStrategy(std::unique_ptr<AlertLevelStrategy> strategy);
 	const std::vector<const Vitals*> vitals() const;
 
-	// patients have an alert level (green, yellow, orange, red) calculated from their disease and and their last vitals
+	// patients have an alert level (green, yellow, orange, red) calculated from their disease and their last vitals
 	void setAlertLevel(AlertLevel level);
 	const AlertLevel alertLevel() const { return _alertLevel; }
 
@@ -51,6 +53,7 @@ protected:
 	std::vector<std::string> _diagnosis;
 	std::vector<const Vitals*> _vitals;
 	AlertLevel _alertLevel;
+	std::unique_ptr<AlertLevelStrategy> _alertStrategy;
 
 	friend std::ostream& operator<<(std::ostream& os, const Patient& p);
 };
