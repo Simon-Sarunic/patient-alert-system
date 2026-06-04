@@ -7,6 +7,7 @@
 #include "Vitals.h"
 
 #include "AlertLevelStrategy.h"
+#include "PatientObserver.h"
 
 using namespace std;
 
@@ -93,6 +94,18 @@ void Patient::setAlertLevelStrategy(std::unique_ptr<AlertLevelStrategy> strategy
 	_alertStrategy = std::move(strategy);
 }
 
+void Patient::addObserver(PatientObserver* observer)
+{
+	_observers.push_back(observer);
+}
+
+void Patient::notifyObservers()
+{
+	for (PatientObserver* observer : _observers) {
+		observer->onAlertLevelChanged(*this);
+	}
+}
+
 const std::vector<const Vitals*> Patient::vitals() const
 {
 	return _vitals;
@@ -117,4 +130,7 @@ void Patient::setAlertLevel(AlertLevel level)
 		}
 		cout << endl;
 	}
+
+	// tell the observers (hospital and GP) the level changed
+	notifyObservers();
 }

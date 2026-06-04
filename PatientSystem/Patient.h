@@ -9,7 +9,9 @@
 
 // forward declare classes
 class Vitals;
- 
+class AlertLevelStrategy;
+class PatientObserver;
+
 class Diagnosis {
 public:
 	static const std::string CORDYCEPS_BRAIN_INFECTION;
@@ -22,6 +24,8 @@ public:
 
 	Patient(const std::string& firstName, const std::string& lastName, std::tm birthday);
 
+	~Patient();
+
 	// return a calculated age for the patient
 	// this calculation is not accurate, but is suitable for assignment purposes
 	int age() const;
@@ -29,7 +33,7 @@ public:
 	// return a "unique" ID generated for the patient
 	// this id is generated purely from patient details, and as such may have collisions
 	std::string uid() const;
-	
+
 	// returns a "nice" ID for humans to interpret: lastname, firstname (UID)
 	std::string humanReadableID() const;
 
@@ -49,12 +53,16 @@ public:
 	void setAlertLevel(AlertLevel level);
 	const AlertLevel alertLevel() const { return _alertLevel; }
 
+	void addObserver(PatientObserver* observer);
+
 protected:
 	std::vector<std::string> _diagnosis;
 	std::vector<const Vitals*> _vitals;
 	AlertLevel _alertLevel;
 	std::unique_ptr<AlertLevelStrategy> _alertStrategy;
+	std::vector<PatientObserver*> _observers;
+
+	void notifyObservers();
 
 	friend std::ostream& operator<<(std::ostream& os, const Patient& p);
 };
-
