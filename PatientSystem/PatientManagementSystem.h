@@ -11,6 +11,8 @@ class AbstractPatientDatabaseLoader;
 class HospitalAlertSystemFacade;
 class GPNotificationSystemFacade;
 class Patient;
+class HospitalAlertObserver;
+class GPNotificationObserver;
 
 
 class PatientManagementSystem
@@ -38,7 +40,9 @@ protected:
 	std::unique_ptr<HospitalAlertSystemFacade> _hospitalAlertSystem;
 	std::unique_ptr<GPNotificationSystemFacade> _gpNotificationSystem;
 
+	std::unique_ptr<HospitalAlertObserver> _hospitalObserver;
+	std::unique_ptr<GPNotificationObserver> _gpObserver;
+
 	std::unique_ptr<AbstractPatientDatabaseLoader> _patientDatabaseLoader;
 
 };
-

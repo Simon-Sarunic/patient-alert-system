@@ -16,6 +16,9 @@
 
 #include "AlertLevelStrategyFactory.h"
 
+#include "HospitalAlertObserver.h"
+#include "GPNotificationObserver.h"
+
 using namespace std;
 
 
@@ -49,10 +52,16 @@ PatientManagementSystem::~PatientManagementSystem()
 void PatientManagementSystem::init()
 {
 	_patientDatabaseLoader->loadPatients(_patients);
+	// create observer wrappers around the existing facades
+	_hospitalObserver = std::make_unique<HospitalAlertObserver>(_hospitalAlertSystem.get());
+	_gpObserver = std::make_unique<GPNotificationObserver>(_gpNotificationSystem.get());
 	for (Patient* p : _patients) {
 		_patientLookup[p->uid()] = p;
 		// give each patient the alert strategy for their disease
 		p->setAlertLevelStrategy(makeAlertLevelStrategyFor(p->primaryDiagnosis()));
+		// register the hospital and GP observers (hospital first then GP)
+		p->addObserver(_hospitalObserver.get());
+		p->addObserver(_gpObserver.get());
 	}
 }
 

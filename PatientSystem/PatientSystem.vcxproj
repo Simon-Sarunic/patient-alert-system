@@ -144,7 +144,9 @@
     <ClCompile Include="CompositePatientLoader.cpp" />
     <ClCompile Include="CordycepsBrainInfectionStrategy.cpp" />
     <ClCompile Include="DefaultAlertLevelStrategy.cpp" />
+    <ClCompile Include="GPNotificationObserver.cpp" />
     <ClCompile Include="GPNotificationSystemFacade.cpp" />
+    <ClCompile Include="HospitalAlertObserver.cpp" />
     <ClCompile Include="HospitalAlertSystemFacade.cpp" />
     <ClCompile Include="KepralsSyndromeStrategy.cpp" />
     <ClCompile Include="Patient.cpp" />
@@ -164,7 +166,9 @@
     <ClInclude Include="CompositePatientLoader.h" />
     <ClInclude Include="CordycepsBrainInfectionStrategy.h" />
     <ClInclude Include="DefaultAlertLevelStrategy.h" />
+    <ClInclude Include="GPNotificationObserver.h" />
     <ClInclude Include="GPNotificationSystemFacade.h" />
+    <ClInclude Include="HospitalAlertObserver.h" />
     <ClInclude Include="HospitalAlertSystemFacade.h" />
     <ClInclude Include="KepralsSyndromeStrategy.h" />
     <ClInclude Include="PatientAlertLevels.h" />
