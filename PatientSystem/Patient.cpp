@@ -24,7 +24,10 @@ Patient::Patient(const std::string& firstName, const std::string& lastName, std:
 
 Patient::~Patient()
 {
-	// vitals cleanup is added in a later commit (see Commit 13)
+	// the patient owns its vitals records - clean them up
+	for (const Vitals* v : _vitals) {
+		delete v;
+	}
 }
 
 int Patient::age() const
